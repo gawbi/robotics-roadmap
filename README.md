@@ -6,7 +6,7 @@ Robot Learning 과 Manipulation 직무를 준비하며 로보틱스를 공부하
 
 <img src="docs/map.png" alt="커리큘럼 지도. 가운데 동심원에 공통 기초가 놓이고, 점선으로 나뉜 세 구역으로 Robot Learning, Manipulation, Mobile Autonomy 트리가 뻗습니다" width="960">
 
-[커리큘럼 지도](https://gawbi.github.io/robotics-roadmap/), [공부 기록 페이지](https://gawbi.github.io/robotics-roadmap/#/me),
+[커리큘럼 지도](https://gawbi.github.io/robotics-roadmap/),
 [공부 순서](docs/study-plan.md), [17주 로드맵](docs/study-roadmap.md)
 
 지도에서 원 하나가 강의 하나이고, 선은 먼저 읽어 두면 좋은 강의를 잇습니다. 강의는 71개, 153시간 분량입니다.
@@ -134,7 +134,7 @@ git push
 
 ```text
 robotics-roadmap/
-├── lessons/              # 강의 (원본 56개 + 추가 6개)
+├── lessons/              # 강의 (원본 56개 + 추가 15개)
 │   ├── branches.yaml     # 지도의 동심원, 영역, branch 설정
 │   └── <강의>/           # README.md(본문), quiz.yaml(퀴즈), figures/(SVG 그림)
 ├── progress/             # 퀴즈 기록 (dev server 가 씀)
