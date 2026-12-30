@@ -210,6 +210,9 @@ import { script as vlaRl } from './lessons/vla-rl.script'
 import { Grasping } from './lessons/Grasping'
 import graspingNarration from './lessons/grasping.narration.json'
 import { script as grasping } from './lessons/grasping.script'
+import { EulerConventions } from './lessons/EulerConventions'
+import eulerConventionsNarration from './lessons/euler-conventions.narration.json'
+import { script as eulerConventions } from './lessons/euler-conventions.script'
 import { WorldModel } from './lessons/WorldModel'
 import worldModelNarration from './lessons/world-model.narration.json'
 import { script as worldModel } from './lessons/world-model.script'
@@ -289,6 +292,7 @@ const VIDEOS: [VideoScript, ComponentType, Narration][] = [
   [vlaRl, VlaRl, vlaRlNarration],
   [grasping, Grasping, graspingNarration],
   [worldModel, WorldModel, worldModelNarration],
+  [eulerConventions, EulerConventions, eulerConventionsNarration],
 ]
 
 export function RemotionRoot() {

@@ -1,0 +1,312 @@
+# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 낸다.
+# answer 는 choices 의 0부터 센 번호다.
+
+- topic: convention
+  title: 각도 세 개에 필요한 규약
+  section: euler-angle-의-규약
+  variants:
+    - question: |
+        roll, pitch, yaw 세 숫자로 끝단 자세를 명령할 때, 세 숫자 말고 더 정해야 하는 것은 무엇인가?
+      choices:
+        - '세 회전을 적용하는 축 순서와, 그 축이 고정된 축인지 물체와 함께 도는 축인지'
+        - '세 각도의 합이 360° 를 넘지 않는 범위만 정하면 자세는 하나로 정해진다'
+        - '각도의 단위만 정하면 되고, 축 순서와 기준 축은 roll, pitch, yaw 라는 이름에 들어 있다'
+        - '끝단의 위치를 함께 정해야 하고, 위치가 정해지면 세 각도의 해석도 하나로 정해진다'
+      answer: 0
+      explanation: |
+        3D rotation 은 순서를 바꾸면 결과가 달라지므로 축 순서를 정해야 하고, 같은 순서라도 고정된 축(extrinsic)과 함께 도는 축(intrinsic)
+        중 어느 쪽 기준인지에 따라 다른 행렬이 된다. 단위도 확인해야 하지만 그것만으로는 부족하고, 이름은 각 각도가 어느 축의 회전인지만
+        알려 준다. 각도의 합에 대한 제한이나 끝단의 위치는 각도의 해석을 정하지 않는다.
+    - question: |
+        축 순서를 xxz 처럼 같은 축을 이어서 쓰는 Euler angle 은 쓰지 않는다. 그 이유는 무엇인가?
+      choices:
+        - '같은 축을 두 번 쓰면 gimbal lock 이 늘 생겨서, 세 각도 중 하나가 매번 사라지기 때문이다'
+        - '같은 축의 회전은 순서를 바꾸면 결과가 달라져서, 이어 쓰면 결과를 예측할 수 없기 때문이다'
+        - 'x 축 회전 두 번은 각도를 더한 회전 한 번과 같아서, 독립인 각도가 둘뿐이기 때문이다'
+        - '라이브러리가 대소문자로 규약을 나누는데, 같은 글자가 이어지면 대소문자를 판별할 수 없기 때문이다'
+      answer: 2
+      explanation: |
+        같은 축 둘레의 회전 두 번은 각도를 더한 회전 한 번과 같다. 그러면 독립인 각도가 둘만 남아 3D 의 모든 자세를 나타낼 수 없다. 같은 축의
+        회전끼리는 순서를 바꿔도 결과가 같고, gimbal lock 은 pitch 가 90° 근처일 때의 현상이다. 대소문자 표기는 이 제한과 관계없다.
+    - question: |
+        이웃한 두 축이 달라야 한다는 조건에서, roll, pitch, yaw 세 숫자를 읽는 방법은 축 순서와 기준 축(extrinsic, intrinsic)을 모두 따지면
+        몇 가지인가?
+      choices:
+        - '6 가지다. x, y, z 세 축을 한 번씩만 쓰는 순서만 가능하기 때문이다'
+        - '24 가지다. 축 순서 12 가지마다 extrinsic 과 intrinsic 두 해석이 있기 때문이다'
+        - '27 가지다. 세 자리에 x, y, z 를 마음대로 넣고 해석은 하나로 정해지기 때문이다'
+        - '12 가지다. 축 순서는 여럿이지만 extrinsic 과 intrinsic 은 같은 행렬이기 때문이다'
+      answer: 1
+      explanation: |
+        첫 축은 3 가지, 둘째 축은 첫 축과 달라야 하니 2 가지, 셋째 축은 둘째 축과 달라야 하니 2 가지라서 축 순서는 12 가지다. 첫 축과 셋째
+        축이 같은 zxz 같은 순서도 가능하므로 6 가지가 아니다. 같은 축이 이웃할 수 없어 27 가지도 아니고, extrinsic 과 intrinsic 은 대개 다른
+        행렬이므로 12 에 2 를 곱한 24 가지다.
+
+- topic: extrinsic-intrinsic
+  title: extrinsic 과 intrinsic 의 행렬
+  section: extrinsic-과-intrinsic
+  variants:
+    - question: |
+        같은 (roll, pitch, yaw) 를 extrinsic x → y → z 와 intrinsic X → Y → Z 로 각각 rotation matrix 로 바꾸면 어떻게 되는가?
+      choices:
+        - '둘 다 Rz Ry Rx 이고, 차이는 각도를 radian 으로 읽는지 degree 로 읽는지뿐이다'
+        - 'extrinsic 은 Rx Ry Rz, intrinsic 은 Rz Ry Rx 라서 글자 순서와 곱하는 순서가 늘 같다'
+        - '두 규약은 같은 행렬을 만들고, intrinsic 은 계산을 빠르게 하려고 순서만 바꿔 적은 것이다'
+        - 'extrinsic 은 Rz Ry Rx, intrinsic 은 Rx Ry Rz 로 곱하는 순서가 반대라서 대개 다른 자세다'
+      answer: 3
+      explanation: |
+        고정된 world 축 기준 회전은 왼쪽에 붙으므로 extrinsic 은 나중의 yaw 가 맨 왼쪽인 Rz Ry Rx 이고, 물체 축 기준 회전은 오른쪽에 붙으므로
+        intrinsic 은 Rx Ry Rz 다. 곱하는 순서가 반대라 두 축 이상을 쓰면 다른 자세가 된다. 단위는 규약과 별개이고, extrinsic 의 곱하는 순서는
+        글자 순서와 반대다.
+    - question: |
+        intrinsic 규약에서 나중에 적용하는 회전일수록 행렬의 오른쪽에 붙는 이유는 무엇인가?
+      choices:
+        - '나중 회전은 앞의 회전으로 돌아간 물체 자신의 축 기준이고, 물체 축 기준 회전은 오른쪽 곱이기 때문이다'
+        - '나중 회전은 고정된 world 축 기준이고, world 축 기준 회전은 언제나 오른쪽에 곱하기 때문이다'
+        - '행렬 곱은 순서를 바꿔도 결과가 같아서, 읽기 편하도록 적용 순서대로 오른쪽에 적기 때문이다'
+        - 'intrinsic 은 각도를 반대로 넣는 규약이라, 각 회전의 역행렬을 차례로 오른쪽에 붙이기 때문이다'
+      answer: 0
+      explanation: |
+        intrinsic 은 매번 앞의 회전으로 돌아간 물체 자신의 축을 기준으로 돌고, 물체 축 기준의 움직임은 오른쪽에 곱한다. world 축 기준 회전은
+        왼쪽에 붙는 extrinsic 의 경우다. 3D rotation 의 곱은 순서를 바꾸면 결과가 달라지고, intrinsic 이 역행렬을 쓰는 것도 아니다.
+    - question: |
+        SciPy 의 from_euler 에 축 문자열을 소문자 xyz 대신 대문자 XYZ 로 주면 무엇이 달라지는가?
+      choices:
+        - '각도의 단위가 degree 에서 radian 으로 바뀌어서, 같은 숫자가 훨씬 큰 회전이 된다'
+        - '대소문자는 출력의 표기만 바꾸고 회전 행렬은 같아서, 끝단 자세에는 차이가 없다'
+        - '각도를 함께 도는 물체 축 기준으로 읽어 Rx Ry Rz 가 되므로, 두 축 이상 쓰면 자세가 달라진다'
+        - 'roll 과 yaw 의 자리가 바뀌어서, 끝단은 언제나 z 축과 x 축을 맞바꾼 자세가 된다'
+      answer: 2
+      explanation: |
+        SciPy 는 소문자를 extrinsic, 대문자를 intrinsic 으로 읽는다. 대문자 XYZ 는 물체 축 기준이라 Rx Ry Rz 이고, 소문자 xyz 의 Rz Ry Rx 와
+        두 축 이상을 쓸 때 다른 자세가 된다. 단위는 degrees 인자가 정하고, 축 하나만 쓰면 결과가 같으므로 늘 축을 맞바꾸는 것도 아니다.
+
+- topic: small-angles
+  title: 작은 각도에서 숨는 차이
+  section: extrinsic-과-intrinsic
+  variants:
+    - question: |
+        규약을 잘못 고른 코드를 (10°, 10°, 10°) 같은 작은 각도로만 시험하면 무엇이 문제인가?
+      choices:
+        - '작은 각도에서는 gimbal lock 이 생겨서, 규약과 관계없이 roll 과 yaw 를 구분할 수 없다'
+        - '작은 각도에서는 두 규약의 차이가 몇 도뿐이라, 허용 오차에 묻혀 잘못을 놓치기 쉽다'
+        - '작은 각도에서는 두 규약의 차이가 오히려 가장 커서, 바른 코드도 틀린 것처럼 보인다'
+        - '작은 각도는 라이브러리가 0 으로 반올림해서, 어떤 규약이든 단위 행렬이 나온다'
+      answer: 1
+      explanation: |
+        각도가 작으면 두 회전을 어느 순서로 곱해도 결과가 비슷해서, 규약을 바꿔도 자세 차이가 몇 도에 그친다. 그래서 끝단 오차 허용 범위에
+        묻혀 잘못된 규약을 놓치기 쉽다. gimbal lock 은 pitch 가 90° 근처일 때의 일이고, 차이는 작은 각도에서 작으며, 작은 각도를 0 으로
+        반올림하는 라이브러리는 없다.
+    - question: |
+        (0°, 45°, 0°) 처럼 축 하나만 쓰는 입력에서 extrinsic 과 intrinsic 의 결과는 어떤가?
+      choices:
+        - 'intrinsic 은 끝단 축 기준이라, 축 하나만 써도 extrinsic 과 반대 방향으로 돈다'
+        - '두 규약 모두 그 축을 두 번 적용하므로, 입력 각도의 두 배만큼 돈 자세가 된다'
+        - 'extrinsic 만 그 축으로 돌고, intrinsic 은 나머지 두 각도가 0 이라 돌지 않는다'
+        - '회전이 하나뿐이라 곱하는 순서가 의미가 없어서, 두 규약이 같은 자세를 만든다'
+      answer: 3
+      explanation: |
+        나머지 두 회전이 단위 행렬이라 남는 회전은 하나뿐이고, 곱하는 순서를 따질 것이 없어 두 규약이 같은 자세가 된다. 처음 회전 전에는 끝단
+        축과 world 축이 겹쳐 있으므로 방향이 반대가 되지 않는다. 각 축은 한 번씩만 적용되고, intrinsic 도 0 이 아닌 각도만큼 돈다.
+    - question: |
+        같은 입력을 extrinsic 과 intrinsic 으로 읽은 두 자세의 차이는 입력 각도의 크기와 어떤 관계인가?
+      choices:
+        - '두 축 이상을 쓰고 각도가 클수록 대체로 차이가 커지며, 작은 각도에서는 몇 도에 그친다'
+        - '입력 각도의 크기와 관계없이, 두 규약의 자세 차이는 언제나 90° 로 일정하다'
+        - 'roll 이 180° 이면 차이가 언제나 0 이라서, 끝단을 뒤집은 자세에서는 규약이 상관없다'
+        - '각도가 작을수록 회전 순서가 중요해져서, 두 규약의 차이는 작은 각도에서 가장 크다'
+      answer: 0
+      explanation: |
+        두 회전의 순서를 바꿨을 때의 차이는 각도가 작으면 작고 각도가 커지면 커진다. 그래서 작은 각도에서는 몇 도뿐이지만 roll 180° 처럼 큰
+        각도에 다른 축 회전이 더해지면 크게 벌어진다. 차이는 일정하지 않고, roll 180° 에서도 pitch 나 yaw 를 쓰면 차이가 생긴다.
+
+- topic: equivalent-pairs
+  title: 같은 행렬이 되는 쌍
+  section: 같은-행렬이-되는-두-쌍
+  variants:
+    - question: |
+        extrinsic x → y → z 로 roll, pitch, yaw 를 적용한 자세와 같은 rotation matrix 가 되는 것은 무엇인가?
+      choices:
+        - 'intrinsic X → Y → Z 로 roll, pitch, yaw 를 차례로 적용한 자세'
+        - 'extrinsic z → y → x 로 yaw, pitch, roll 을 차례로 적용한 자세'
+        - 'intrinsic Z → Y → X 로 yaw, pitch, roll 을 차례로 적용한 자세'
+        - 'extrinsic x → y → z 로 세 각도의 부호를 모두 뒤집어 적용한 자세'
+      answer: 2
+      explanation: |
+        extrinsic x → y → z 는 Rz Ry Rx 다. intrinsic Z → Y → X 는 물체 축 기준이라 나중 회전이 오른쪽에 붙어 역시 Rz Ry Rx 가 된다. intrinsic
+        X → Y → Z 와 extrinsic z → y → x 는 둘 다 Rx Ry Rz 이고, 부호를 모두 뒤집으면 다른 자세가 된다.
+    - question: |
+        어떤 문서에 자세가 ZYX Euler angle 이라고만 적혀 있고 extrinsic 인지 intrinsic 인지는 적혀 있지 않다. 무엇이 문제인가?
+      choices:
+        - 'ZYX 는 proper Euler angle 이라서 roll, pitch, yaw 로 바꿀 수 없고, 로봇 명령에 쓸 수 없다'
+        - 'intrinsic ZYX 면 Rz Ry Rx 이고 extrinsic zyx 면 Rx Ry Rz 라서, 글자만으로는 자세가 정해지지 않는다'
+        - 'ZYX 는 언제나 extrinsic 을 뜻하는 표준 이름이라, 문제는 없고 Rx Ry Rz 로 계산하면 된다'
+        - 'ZYX 는 축을 거꾸로 적은 것이라, 각도 순서만 뒤집으면 어느 규약이든 같은 자세가 나온다'
+      answer: 1
+      explanation: |
+        intrinsic ZYX 는 yaw 부터 물체 축 기준으로 돌아 Rz Ry Rx 이고, extrinsic zyx 는 yaw 부터 world 축 기준으로 돌아 Rx Ry Rz 다. 두 행렬은
+        다르므로 글자만으로는 자세를 정할 수 없다. ZYX 는 세 축이 모두 다른 Tait-Bryan 순서이고, 어느 해석이 표준이라고 정해져 있지도 않다.
+    - question: |
+        extrinsic x → y → z 의 (180°, 30°, 45°) 로 적힌 자세를 intrinsic X → Y → Z 만 받는 라이브러리에 옮기려면 어떻게 하는가?
+      choices:
+        - '세 숫자를 그대로 넣는다. 두 규약은 같은 x, y, z 글자 순서를 쓰므로 같은 자세가 된다'
+        - '숫자의 자리만 뒤집어 (45°, 30°, 180°) 로 넣으면 곱하는 순서가 맞아 같은 자세가 된다'
+        - '모든 숫자의 부호를 뒤집어 (−180°, −30°, −45°) 로 넣으면 기준 축이 바뀌어 같은 자세가 된다'
+        - 'rotation matrix 로 바꾼 뒤, 그 행렬을 intrinsic X → Y → Z 의 각도로 다시 푼다'
+      answer: 3
+      explanation: |
+        두 규약의 행렬은 Rz Ry Rx 와 Rx Ry Rz 로 다르므로, 같은 자세를 intrinsic X → Y → Z 로 적은 각도는 세 숫자가 모두 바뀐다. 행렬이나
+        quaternion 을 거쳐 다시 풀어야 한다. 자리를 뒤집어도 Rx Ry Rz 꼴은 그대로라 다른 자세이고, 부호를 모두 뒤집으면 원래 회전의
+        역회전이 된다.
+
+- topic: flipped-axes
+  title: 끝단을 뒤집은 자세의 회전 방향
+  section: 끝단이-아래를-보는-자세
+  variants:
+    - question: |
+        roll 180° 로 끝단 z 를 아래로 향하게 한 뒤 yaw 를 +45° 줄 때, 위에서 내려다본 회전 방향은 규약에 따라 어떻게 다른가?
+      choices:
+        - 'extrinsic 은 위를 향한 world z 기준이라 반시계, intrinsic 은 아래를 향한 끝단 z 기준이라 시계 방향이다'
+        - '둘 다 world z 기준이라 반시계 방향이고, 규약은 yaw 의 크기에만 영향을 준다'
+        - 'extrinsic 은 시계, intrinsic 은 반시계 방향인데, roll 180° 가 world z 를 뒤집기 때문이다'
+        - '둘 다 아래를 향한 끝단 z 기준이라 시계 방향이고, 규약의 차이는 pitch 에만 나타난다'
+      answer: 0
+      explanation: |
+        extrinsic 은 고정된 world z 둘레로 돌고, 이 축은 위를 향하므로 위에서 보아 반시계 방향이다. intrinsic 은 끝단 z 둘레로 도는데 roll
+        180° 로 이 축이 아래를 향해, 같은 +45° 가 위에서 보아 시계 방향이 된다. roll 은 world 축을 뒤집지 않고, 규약은 회전의 기준 축을 바꾼다.
+    - question: |
+        roll 180° 뒤 intrinsic 의 pitch +30° 가 extrinsic 의 pitch +30° 와 반대쪽으로 끝단을 기울이는 이유는 무엇인가?
+      choices:
+        - 'intrinsic 은 pitch 를 radian 으로, extrinsic 은 degree 로 읽어서 같은 30 이 다른 회전이 되기 때문이다'
+        - 'roll 180° 로 끝단 x 축이 world −x 를 향해서, pitch 가 x 축 둘레 회전으로 바뀌기 때문이다'
+        - 'intrinsic 은 pitch 를 roll 보다 먼저 적용해서, 끝단이 뒤집히기 전의 축 둘레로 돌기 때문이다'
+        - 'roll 180° 로 끝단 y 축이 world −y 를 향해서, 그 축 둘레 +30° 는 world y 둘레 −30° 이기 때문이다'
+      answer: 3
+      explanation: |
+        roll 180° 는 x 축 둘레 반 바퀴라서 끝단 x 는 그대로이고 끝단 y 와 z 가 반대쪽을 향한다. intrinsic 의 pitch 는 이 뒤집힌 끝단 y 둘레로
+        돌기 때문에 world y 기준으로는 −30° 이다. 단위는 규약과 관계없고, intrinsic X → Y → Z 는 roll 을 먼저 적용한다.
+    - question: |
+        로그에 찍힌 두 명령의 quaternion (x, y, z, w) 가 (0.924, 0.383, 0, 0) 과 (0.924, −0.383, 0, 0) 이다. 두 명령에 대해 옳은 설명은 무엇인가?
+      choices:
+        - 'quaternion q 와 −q 는 같은 회전이므로, 두 명령은 같은 자세를 가리킨다'
+        - '성분 하나의 부호만 다르지만 다른 자세이고, 회전 방향이 반대인 두 명령일 수 있다'
+        - '성분의 크기가 모두 같으므로, 두 명령의 자세 차이는 1° 안쪽으로 작다'
+        - 'y 성분의 부호는 위치를 뜻하므로, 두 명령은 같은 자세에서 위치만 다르다'
+      answer: 1
+      explanation: |
+        두 quaternion 은 y 성분 하나의 부호만 다르다. −q 는 네 성분의 부호를 모두 뒤집은 것이라 이 경우에 해당하지 않고, 두 명령은 다른 자세다.
+        끝단을 뒤집은 자세에서 yaw 를 두 규약으로 읽으면 이런 쌍이 나온다. quaternion 은 위치를 담지 않고, 성분 하나의 부호가 자세를 크게 바꿀 수 있다.
+
+- topic: incremental
+  title: 각도 하나를 바꿀 때의 회전 축
+  section: 자세를-조금씩-바꿀-때
+  variants:
+    - question: |
+        intrinsic X → Y → Z 로 끝단 자세를 정하는 6축 팔이 있고, 마지막 관절의 축은 끝단 z 축과 같다. yaw 만 바꾸면 팔은 어떻게 움직이는가?
+      choices:
+        - 'yaw 는 언제나 world z 둘레 회전이라, 끝단 방향이 바뀌어 여러 관절이 함께 움직인다'
+        - 'yaw 는 가운데 각도라 어느 축 하나로도 적히지 않아서, 모든 관절이 조금씩 움직인다'
+        - 'yaw 가 행렬의 맨 오른쪽이라 끝단 z 둘레 회전이 되어, 마지막 관절 하나만 돌면 된다'
+        - 'yaw 를 바꾸면 끝단 위치도 함께 바뀌므로, 어깨 관절부터 위치를 다시 풀어야 한다'
+      answer: 2
+      explanation: |
+        intrinsic X → Y → Z 의 행렬은 Rx Ry Rz 라서 yaw 를 바꾸면 맨 오른쪽에 Rz 가 붙고, 오른쪽 곱은 끝단 자신의 z 둘레 회전이다. 마지막 관절
+        축이 끝단 z 와 같으면 그 관절 하나로 된다. world z 둘레가 되는 것은 extrinsic 이고, 가운데 각도는 pitch 이며, 자세 명령은 위치를 바꾸지 않는다.
+    - question: |
+        extrinsic x → y → z 의 행렬 Rz(yaw) Ry(pitch) Rx(roll) 에서 roll 만 조금 바꾸면 끝단은 어느 축 둘레로 도는가?
+      choices:
+        - '맨 오른쪽에 Rx 가 하나 더 붙으므로, 끝단 자신의 x 축 둘레로 돈다'
+        - 'roll 은 world x 축 기준으로 정의되므로, 언제나 world x 축 둘레로 돈다'
+        - '맨 왼쪽에 Rx 가 하나 더 붙으므로, world 의 x 축 둘레로 돈다'
+        - 'roll 은 가운데 자리라서, world 축도 끝단 축도 아닌 축 둘레로 돈다'
+      answer: 0
+      explanation: |
+        roll 은 Rz Ry Rx 의 맨 오른쪽이라 roll 을 바꾸면 Rx 가 오른쪽에 붙고, 오른쪽 곱은 끝단 자신의 축 기준이다. 처음 적용할 때의 기준 축과
+        나중에 각도를 바꿀 때의 회전 축은 다를 수 있다. 맨 왼쪽은 yaw 이고, 가운데 자리는 pitch 다.
+    - question: |
+        끝단을 roll 180°, pitch 30° 로 수직에서 30° 기울여 아래로 향하게 두고, extrinsic x → y → z 에서 yaw 만 바꾸면 끝단 z 는 어떻게 움직이는가?
+      choices:
+        - '끝단 z 둘레로 돌아서 끝단 z 는 제자리에 있고, 마지막 관절 하나만 움직인다'
+        - '기울기가 30° 에서 점점 커지다가 yaw 90° 에서 수평이 되어, 그리퍼가 옆을 본다'
+        - '끝단 x 축 둘레로 돌아서 기운 방향은 그대로이고, 손목의 굽힘만 바뀐다'
+        - '30° 기운 채 world z 둘레를 원뿔처럼 돌아서, 손목 외의 관절도 움직여야 한다'
+      answer: 3
+      explanation: |
+        extrinsic 의 yaw 는 Rz Ry Rx 의 맨 왼쪽이라 world z 둘레 회전이다. world z 둘레 회전은 수직과의 각도를 바꾸지 않으므로 끝단 z 는 30°
+        기운 채 원뿔을 그리고, 방향이 바뀌니 여러 관절이 움직인다. 끝단 z 가 제자리인 것은 intrinsic 의 yaw 이고, 기울기는 커지지 않는다.
+
+- topic: comparing-poses
+  title: 각도 숫자와 자세의 차이
+  section: 각도로-되돌리기
+  variants:
+    - question: |
+        목표 자세의 roll 은 −179° 이고 측정한 roll 은 179° 이며, pitch 와 yaw 는 같다. 자세 오차를 바르게 설명한 것은 무엇인가?
+      choices:
+        - '두 자세는 358° 다르다. 각도 숫자의 차이가 곧 자세의 차이이기 때문이다'
+        - '두 자세는 2° 다르다. 숫자를 빼지 말고 두 자세 사이 회전의 각도로 재야 한다'
+        - '두 자세는 180° 다르다. 부호가 반대인 각도는 반대 방향을 가리키기 때문이다'
+        - '두 자세는 0° 다르다. 크기가 같은 각도는 부호와 관계없이 같은 자세이기 때문이다'
+      answer: 1
+      explanation: |
+        179° 에서 2° 더 돌면 181° 이고 이는 −179° 와 같으므로 두 자세는 2° 다르다. 각도는 ±180° 에서 이어지는 원 위의 값이라 숫자를 빼면 358 이
+        나온다. 자세의 차이는 두 자세 사이 회전의 각도로 잰다. 179° 와 −179° 는 같은 자세도, 반대 방향도 아니다.
+    - question: |
+        (0°, 150°, −135°) 로 만든 자세를 SciPy 의 as_euler 로 다시 각도로 바꾸었더니 (180°, 30°, 45°) 가 나왔다(같은 축 순서). 옳은 설명은 무엇인가?
+      choices:
+        - '변환 과정에서 수치 오차가 쌓여서, 원래와 다른 자세의 각도가 나온 것이다'
+        - 'as_euler 는 언제나 intrinsic 으로만 각도를 꺼내서, 다른 규약의 각도가 나온 것이다'
+        - '같은 자세를 나타내는 각도가 여러 벌이라, 라이브러리가 정한 범위 안의 한 벌을 돌려준 것이다'
+        - '150° 가 pitch 의 허용 범위를 넘어서, 라이브러리가 가장 가까운 다른 자세로 바꾼 것이다'
+      answer: 2
+      explanation: |
+        Tait-Bryan angle 에서는 (r, p, y) 와 (r + 180°, 180° − p, y + 180°) 가 같은 자세라, 하나의 자세에 각도가 여러 벌 있다. SciPy 는 가운데
+        각도를 −90° ~ 90° 에서 고르는 범위를 정해 한 벌만 돌려준다. 자세는 바뀌지 않았고, 규약도 넣은 축 문자열을 따른다.
+    - question: |
+        두 자세 사이의 중간 자세들을 만들 때 roll, pitch, yaw 숫자를 선형으로 섞지 않고 quaternion 으로 잇는 이유는 무엇인가?
+      choices:
+        - '각도는 ±180° 에서 끊겨서, 170° 에서 −170° 로 갈 때 20° 대신 340° 를 도는 길이 나오기 때문이다'
+        - 'quaternion 은 각도 세 개보다 숫자가 하나 많아서, 중간 자세를 섞을 때 계산 결과가 더 정밀해지기 때문이다'
+        - 'roll, pitch, yaw 를 선형으로 섞으면 끝단 위치도 함께 바뀌어서, 직선 경로를 지킬 수 없기 때문이다'
+        - '각도를 섞으면 extrinsic 이 intrinsic 으로 바뀌어서, 중간 자세의 규약이 달라지기 때문이다'
+      answer: 0
+      explanation: |
+        각도 숫자는 ±180° 에서 끊겨 있어서 170° 와 −170° 를 선형으로 섞으면 0° 를 지나는 먼 길로 돈다. quaternion 의 slerp 는 두 자세 사이의
+        가까운 회전을 따라간다. 숫자 개수는 정밀도의 이유가 아니고, 자세를 섞는다고 위치나 규약이 바뀌지는 않는다.
+
+- topic: convention-test
+  title: 규약을 판별하는 시험
+  section: 도구의-규약-확인
+  variants:
+    - question: |
+        문서가 없는 로봇 SDK 의 Euler angle 규약을 시험 입력으로 가리려고 한다. (0°, 0°, 90°) 하나로 시험하면 무엇이 문제인가?
+      choices:
+        - 'yaw 90° 는 gimbal lock 이 생기는 자세라서, 결과가 매번 달라져 판정할 수 없다'
+        - '90° 는 너무 큰 각도라서, 로봇이 관절 한계에 걸려 움직이지 않고 오류를 낸다'
+        - 'yaw 는 world z 축 회전으로 정해져 있어서, 어떤 규약이든 시험할 필요가 없다'
+        - '축 하나만 쓰면 두 규약이 같은 자세라서, 단위와 부호는 보여도 규약은 가리지 못한다'
+      answer: 3
+      explanation: |
+        축 하나만 쓰는 입력은 회전이 하나뿐이라 extrinsic 과 intrinsic 이 같은 자세를 만든다. 그래서 단위와 부호를 확인하는 데는 쓰지만 규약은
+        두 축 이상을 크게 쓰는 입력으로 가려야 한다. gimbal lock 은 pitch 가 90° 일 때의 일이고, yaw 의 기준 축도 규약마다 다를 수 있다.
+    - question: |
+        어떤 도구에 (90°, 0°, 90°) 를 degree 로 넣었더니 끝단 z 가 world +x 를 향했다. 축은 x, y, z 순서로 쓴다고 할 때 이 도구의 규약은 무엇인가?
+      choices:
+        - 'intrinsic X → Y → Z 다. Rx Ry Rz 의 셋째 열이 (1, 0, 0) 이 되기 때문이다'
+        - 'extrinsic x → y → z 다. Rz Ry Rx 의 셋째 열이 (1, 0, 0) 이 되기 때문이다'
+        - 'proper Euler angle 이다. 첫 축과 셋째 축이 같아야 z 가 x 쪽을 향하기 때문이다'
+        - '정할 수 없다. 각도 하나가 0 이면 두 규약이 늘 같은 자세가 되기 때문이다'
+      answer: 1
+      explanation: |
+        extrinsic 이면 world x 둘레 90° 로 끝단 z 가 world −y 를 향하고, 이어서 world z 둘레 90° 로 −y 가 +x 로 간다. intrinsic 이면 Rx Ry Rz 의
+        셋째 열은 Rx 를 끝단 z 에 적용한 (0, −1, 0) 이라 world −y 를 향한다. 두 축을 쓰므로 규약을 가릴 수 있고, proper Euler angle 과는 관계없다.
+    - question: |
+        Isaac Sim 의 함수가 (w, x, y, z) 순서로 돌려준 quaternion 을 ROS 2 의 geometry_msgs/Pose 에 담을 때 주의할 점은 무엇인가?
+      choices:
+        - 'Pose 의 orientation 은 roll, pitch, yaw 세 숫자라서, quaternion 을 Euler angle 로 바꿔 담아야 한다'
+        - '두 순서는 같은 quaternion 을 뜻하므로, 받은 네 숫자를 그대로 차례로 담으면 된다'
+        - 'Pose 의 orientation 은 (x, y, z, w) 순서라서, 성분의 자리를 옮겨 담지 않으면 다른 자세가 된다'
+        - 'Pose 는 rotation matrix 를 담으므로, quaternion 을 3×3 행렬로 펼쳐 아홉 숫자로 담아야 한다'
+      answer: 2
+      explanation: |
+        geometry_msgs/Pose 의 orientation 은 quaternion 이고 성분 순서는 x, y, z, w 다. (w, x, y, z) 로 받은 네 숫자를 그대로 차례로 담으면
+        w 가 x 자리에 들어가 다른 자세가 된다. Pose 는 Euler angle 이나 rotation matrix 를 담지 않는다.

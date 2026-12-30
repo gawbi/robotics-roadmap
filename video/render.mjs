@@ -32,5 +32,6 @@ for (const id of ids) {
     start += scene.seconds
   }
   writeFileSync(`out/${id}.txt`, lines.join('\n'))
-  execFileSync('npx', ['remotion', 'render', 'src/index.ts', id, `out/${id}.mp4`, '--crf=24'], { stdio: 'inherit' })
+  // --gl=angle: the 3D scenes (@remotion/three) need WebGL in the headless browser; 2D videos are unaffected
+  execFileSync('npx', ['remotion', 'render', 'src/index.ts', id, `out/${id}.mp4`, '--crf=24', '--gl=angle'], { stdio: 'inherit' })
 }
